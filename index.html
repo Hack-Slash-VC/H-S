@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Bungee&display=swap">
 <style>
+html,body{overscroll-behavior:none}
 :root{color-scheme:dark;--ink:#fff4df;--deep:#0d3a44;--deep2:#125260;--sun:#ffcf3d;--hot:#ff5b47;--sky:#5fd6d0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -159,6 +160,7 @@ kbd{font:700 14px/1 "Barlow Semi Condensed",Arial,sans-serif;display:inline-grid
 #wh i{font-style:normal}#loja .in{grid-template-columns:minmax(0,1fr)}@media(max-width:620px){#loja h2{font-size:21px}#ls{font-size:24px}.cards .tp+.ic+b{margin-top:5px}}@media(pointer:coarse){#wh i{display:none}}
 #trk i.e{border-radius:50%;width:14px;transform:none;background:#ff9fb8}#trk i.e.d{background:var(--sky)}#trk i.e.n{background:var(--sun)}
 /* opções */
+#gl{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:#0d3a44;font-weight:600}#gl[hidden]{display:none}#gl p{margin:0;max-width:44ch}
 #opc{background:#0f4551;overflow-y:auto;touch-action:pan-y}#opc .in{margin:auto;width:min(820px,100%);padding:22px clamp(14px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;min-height:min(660px,100%)}
 #opc h2{font-size:clamp(28px,4.4vw,46px);color:var(--sun)}#oa{grid-template-columns:repeat(4,minmax(0,1fr))}#oa button{min-height:44px;background:var(--deep2);border-radius:6px;font-weight:700}#oa button[aria-pressed=true]{background:var(--sun);color:#33260a}
 #ob{display:grid;gap:8px;justify-items:stretch;align-content:start}#ob .row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:48px;padding:4px 0;font-weight:600}#ob>.alt{justify-self:start;margin-top:6px}#ob p{margin:0;font-weight:600}
@@ -272,6 +274,7 @@ button.cx:hover:not(:disabled){background:#fff8ea}button.cx:disabled{background:
     <button class="go" id="play" disabled>Carregando a cidade…</button>
     <button class="alt du" id="ofb"><span>Oficina</span><span class="pr" id="mc"></span></button>
     <button class="alt" id="opb">Opções</button>
+    <button class="alt" id="tcm" hidden>Tela cheia</button>
     <span id="best"></span>
     <dl class="keys tc"><dt>Esquerda</dt><dd>arraste para andar</dd><dt>Direita</dt><dd>arraste para olhar</dd><dt>Atacar</dt><dd>segure para carregar o golpe; no ar, segure para mergulhar</dd><dt>Defesa</dt><dd>na hora certa, apara; com arma de fogo, mira</dd><dt>Núcleo</dt><dd>troca o elemento da arma</dd></dl>
     <dl class="keys pc" id="kl"></dl>
@@ -279,6 +282,8 @@ button.cx:hover:not(:disabled){background:#fff8ea}button.cx:disabled{background:
 </div>
 
 <div id="ofi" class="screen" hidden><div class="in"><div class="lt"><h2>Oficina</h2><b id="oc"></b></div><p>O que você guarda no cofre fica para as próximas partidas.</p><p id="on" hidden>Este navegador não está guardando dados, então o progresso some ao fechar a página.</p><div id="ot" class="seg"><button data-a="mel">Melhorias</button><button data-a="arm">Armas</button><button data-a="mis">Missões</button></div><div id="og"></div><div class="ft"><button class="go" id="ov">Voltar ao menu</button></div></div></div>
+
+<div id="gl" role="alert" hidden><p>A placa de vídeo parou de responder. O cofre está guardado até a última onda vencida. Se a imagem não voltar, recarregue a página e use a nitidez Leve em Opções.</p><button class="go" id="glr">Recarregar</button></div>
 
 <div id="opc" class="screen" hidden><div class="in"><h2>Opções</h2><div id="oa" class="seg"><button data-a="jogo">Jogo</button><button data-a="img">Imagem</button><button data-a="som">Som</button><button data-a="ctl">Controles</button></div><div id="ob"></div><div class="ft"><button class="go" id="oq">Voltar</button></div></div></div>
 
@@ -1389,7 +1394,7 @@ renderer.domElement.addEventListener('mousedown',e=>{if(coarse)return;usaDev('kb
 addEventListener('mouseup',e=>{key['Mouse'+e.button]=false;if(e.button>2&&G.state=='play')e.preventDefault();const a=acao('Mouse'+e.button);if(a)faz(a,false)});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(G.state=='play'&&Math.abs(e.deltaY)>3&&performance.now()-(P.wh||0)>140){P.wh=performance.now();swapS(slotOf()+(e.deltaY>0?1:-1))}},{passive:true});
 function setBlock(b){if(b&&WP[P.w].bow){detonate();return}key.blk=b;if(b&&!WP[P.w].gun&&anim?.type=='swing'&&!anim.fin&&!anim.ch)anim=null}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const c=normC(e.code);if(e.target.matches?.('input')&&G.state!='play'&&c!='Escape')return;const a=acao(c);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){if(G.state!='play')return;e.preventDefault()}const c=normC(e.code);if(e.target.matches?.('input')&&G.state!='play'&&c!='Escape')return;const a=acao(c);
   if(G.state=='play'&&(a||/^(Space|Arrow|Tab|Key|Shift|Digit)/.test(c)))e.preventDefault();if(e.repeat)return;key[c]=true;usaDev('kb');
   if(a=='som')mudo();
   if(!$('opc').hidden){if(c=='Escape')$('oq').click();return}
@@ -1464,7 +1469,7 @@ function msg(a,b='',t=2){$('mt').textContent=a;$('sub').textContent=b;$('msg').c
 function tip(a,t=3){$('tip').textContent=a;tT=t}
 function show(id){for(const s of['menu','arm','ofi','opc','pause','pick','loja','end'])$(s).hidden=s!=id;$('hud').hidden=G.state=='menu';$('touch').hidden=!(coarse&&G.state=='play')}
 function clean(){petClear();hzClean();timers.length=0;for(const a of arrows)scene.remove(a.m);arrows.length=0;for(const f of fx)tiraFx(f);fx.length=0;for(const f of foes)f.remove();foes.length=0;for(const b of bolts)scene.remove(b.m);bolts.length=0;for(const i of items)scene.remove(i.g);items.length=0;for(const d of debris)scene.remove(d.o);debris.length=0}
-function start(){audio();clean();const d=+document.querySelector('[name=dif]:checked').value;G.dif=DIF[d];store.set('dif',d);up={};WP.forEach((_,i)=>wEl[i]=E0[i]);G.got={};mal={};junta();G.suc=0;G.esps=[];G.esp=null;G.loja=null;G.dano=0;G.nl=0;P.am={2:{mag:10,res:30},6:{mag:4,res:16}};hpG=bsG=1;tgE=null;fillBarrels();Object.assign(P,{jumps:0,pound:0,ar:0,shot:0,lastT:0,hp:100,max:100,st:100,fury:0,furyT:0,w:load[0],chg:0,draw:0,heat:0,jam:0,saw:0,sawT:0,lite:false,yaw:0,pitch:0,inv:0,dash:0,dcd:0,kick:0,kcd:0,fcd:0,rel:0,vy:0,bLock:0,block:false,noHit:9});P.vel.set(0,0,0);Object.assign(G,{wave:0,score:0,kills:0,parries:0,combo:0,best:0,over:0,endless:false,so:document.querySelector('[name=onde]:checked').value,map:'',state:'play'});guns.forEach((g,i)=>g.visible=i==P.w);anim=null;fire1=false;bonus();show(null);hudArms();lock();nextWave();tip(G.mala.length?'Você começa com '+G.mala.join(', '):toque()?'Segure Atacar para carregar o golpe':`Segure o ataque para carregar o golpe. ${rot('elemento')} troca o elemento`,6)}
+function start(){audio();clean();const d=+document.querySelector('[name=dif]:checked').value;G.dif=DIF[d];store.set('dif',d);up={};WP.forEach((_,i)=>wEl[i]=E0[i]);G.got={};mal={};junta();G.suc=0;G.esps=[];G.esp=null;G.loja=null;G.dano=0;G.nl=0;P.am={2:{mag:10,res:30},6:{mag:4,res:16}};hpG=bsG=1;tgE=null;fillBarrels();Object.assign(P,{jumps:0,pound:0,ar:0,shot:0,lastT:0,hp:100,max:100,st:100,fury:0,furyT:0,w:load[0],chg:0,draw:0,heat:0,jam:0,saw:0,sawT:0,lite:false,yaw:0,pitch:0,inv:0,dash:0,dcd:0,kick:0,kcd:0,fcd:0,rel:0,vy:0,bLock:0,block:false,noHit:9});P.vel.set(0,0,0);Object.assign(G,{wave:0,score:0,kills:0,parries:0,combo:0,best:0,over:0,endless:false,so:document.querySelector('[name=onde]:checked').value,map:'',state:'play'});guns.forEach((g,i)=>g.visible=i==P.w);anim=null;fire1=false;bonus();trava();show(null);hudArms();lock();nextWave();tip(G.mala.length?'Você começa com '+G.mala.join(', '):toque()?'Segure Atacar para carregar o golpe':`Segure o ataque para carregar o golpe. ${rot('elemento')} troca o elemento`,6)}
 function nextWave(){G.wave++;const w=G.wave,i=(w-1)%12,def=WAVES[i],esp=G.esp=def=='boss'?null:espDe(w)||null,lv=1+Math.max(0,w-1)*.055,id=mapaDa(w),novo=id!=G.map||w==1;fillBarrels();G.toSpawn=[];G.boss=null;
   if(novo){const de=G.map;setMap(id);if(w>1||id!='city'){$('fa').textContent=MAP.n;$('fb').textContent=`Onda ${w}`;const f=$('fade');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
   luzes();G.dano=0;metT=2.5;hudSuc();
@@ -1752,6 +1757,15 @@ const poe=(i,v)=>{opt[i]=v;if(i=='som')S.on=v;store.set('opt',opt);aplica()};
 $('ob').addEventListener('input',e=>{const i=e.target.id.slice(2);if(e.target.type=='range'){poe(i,+e.target.value);$('v_'+i).textContent=valor(i)}});
 $('ob').addEventListener('change',e=>{if(e.target.type=='checkbox')poe(e.target.id.slice(2),e.target.checked)});
 $('ob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.o){poe(d.o,d.o=='cor'?+d.v:d.v);drawOpc()}if(d.c){const[k,a]=d.c.split(':');cap={a,d:k};drawOpc()}if(b.id=='rz'){cap=null;B=padrao();store.set('teclas',B);rotulos();drawOpc()}if(b.id=='tch'){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch?.(()=>{b.textContent='O navegador não deixou abrir em tela cheia'})}});
+/* não deixar a aba fechar ou voltar sem querer no meio da partida */
+let sai=false;const emJogo=()=>!sai&&['play','pause','pick'].includes(G.state),trava=()=>{try{if(!history.state?.fio)history.pushState({fio:1},'')}catch{}};
+addEventListener('beforeunload',e=>{if(emJogo()){e.preventDefault();e.returnValue='x'}});
+addEventListener('popstate',()=>{if(!emJogo())return;trava();if(G.state=='play'){hadLock=false;document.exitPointerLock?.();pause()}});
+for(const t of['mousedown','mouseup','auxclick'])addEventListener(t,e=>{if(e.button>2)e.preventDefault()},true);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(G.state=='play')pause();$('gl').hidden=false});renderer.domElement.addEventListener('webglcontextrestored',()=>{$('gl').hidden=true;resize();aplica.s=null;aplica()});$('glr').onclick=()=>{sai=true;location.reload()};
+/* em tela cheia, o Chrome e o Edge entregam Ctrl+W e parecidos ao jogo */
+const cheia=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('tcm').hidden=!document.fullscreenEnabled;$('tcm').onclick=()=>cheia()?.catch?.(()=>{$('tcm').textContent='O navegador não deixou abrir em tela cheia'});
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('tcm').textContent=f?'Sair da tela cheia':'Tela cheia';try{f?navigator.keyboard?.lock?.(['KeyW','KeyT','KeyN','Tab','Digit1','Digit2','Digit3','Digit4','ControlLeft','ControlRight','AltLeft'])?.catch?.(()=>{}):navigator.keyboard?.unlock?.()}catch{}});
 document.addEventListener('fullscreenchange',()=>{if(!$('opc').hidden)drawOpc()});
 $('oa').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cap=null;abaO=b.dataset.a;drawOpc();$('opc').scrollTop=0}});
 function opcoes(){drawOpc();show('opc');$('opc').scrollTop=0}
